@@ -49,7 +49,8 @@ public struct PhysicsSnapshot
         transform.rotation = rotation;
         transform.localScale = scale;
         
-        if (rb != null)
+        // Only set velocity if rigidbody is NOT kinematic
+        if (rb != null && !rb.isKinematic)
         {
             rb.linearVelocity = velocity;
             rb.angularVelocity = angularVelocity;

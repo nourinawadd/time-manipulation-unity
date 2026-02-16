@@ -70,8 +70,7 @@ public class RewindablePhysicsObject : MonoBehaviour, ITimeRewindable
             
             if (snapshots.Last != null)
             {
-                // Make kinematic during rewind to prevent physics interference
-                rb.isKinematic = true;
+                // Apply the snapshot (position/rotation applied directly)
                 snapshots.Last.Value.ApplyTo(transform, rb);
             }
         }
@@ -87,7 +86,7 @@ public class RewindablePhysicsObject : MonoBehaviour, ITimeRewindable
     {
         UpdateVisuals(newState);
         
-        // Handle physics state
+        // Handle physics state - make kinematic during rewind and pause
         switch (newState)
         {
             case TimeManager.TimeState.Normal:
@@ -98,6 +97,9 @@ public class RewindablePhysicsObject : MonoBehaviour, ITimeRewindable
                 break;
             case TimeManager.TimeState.Rewinding:
                 rb.isKinematic = true;
+                // Clear velocities when starting rewind
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
                 break;
             case TimeManager.TimeState.FastForward:
                 rb.isKinematic = wasKinematic;
